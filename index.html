@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Leitor OMR Oficial — Multi-Áreas (EF &amp; EM)</title>
   <style>
+    /* =====================================================================
+       DESIGN TOKENS & BASE STYLES (100% OFFLINE / SEM CDNs)
+       ===================================================================== */
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
@@ -66,7 +69,7 @@
     button { cursor: pointer; border: none; background: none; }
     .hidden { display: none !important; }
 
-    /* ================= HEADER FIXO ================= */
+    /* ================= CABEÇALHO FIXO ================= */
     .app-header {
       position: sticky;
       top: 0;
@@ -513,7 +516,7 @@
       min-width: 0;
     }
 
-    /* Botões circulares calibrados para caber A B C D E + Anular até em telas de 320px */
+    /* Botões circulares dimensionados para nunca cortar a alternativa E em telas pequenas */
     .opt-bubble {
       width: 34px;
       height: 34px;
@@ -793,7 +796,7 @@
     .q-pill.acerto { background: var(--success-soft); border-color: #6ee7b7; color: #065f46; }
     .q-pill.erro { background: var(--danger-soft); border-color: #fda4af; color: #9f1239; }
     .q-pill.branco { background: var(--warning-soft); border-color: #fcd34d; color: #92400e; }
-    .q-pill.dupla { background: var(--violet-soft); border-color: #c4b5fd; color: #5b21b6; }
+    .q-pill.dupla { background: var(--warning-soft); border-color: #f59e0b; color: #92400e; }
     .q-pill.anulada { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
     .q-pill.sem-gabarito { background: #fff; border-color: var(--border); color: var(--text-light); }
 
@@ -906,7 +909,7 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* ================= BREAKPOINTS ================= */
+    /* ================= BREAKPOINTS RESPONSIVOS ================= */
     @media (min-width: 480px) {
       .opt-bubble { width: 37px; height: 37px; }
       .key-opts { gap: 6px; }
@@ -981,7 +984,7 @@
       </nav>
     </div>
 
-    <!-- Barra Rápida: Seletor de Prova Ativa + Badges de Modelo (EF/EM, Q, A–D / A–E) + Trocar Modelo -->
+    <!-- Barra Rápida: Seletor de Prova Ativa + Badges de Modelo + Trocar Modelo -->
     <div class="header-context">
       <div class="header-context-inner">
         <div class="exam-switcher-wrap">
@@ -1028,7 +1031,7 @@
         <div class="form-grid">
           <div class="field">
             <label for="new-exam-name">Nome da Avaliação</label>
-            <input type="text" id="new-exam-name" class="input" placeholder="Ex: Simulado 1º Bimestre — Matemática">
+            <input type="text" id="new-exam-name" class="input" placeholder="Ex: Avaliação 4º Bimestre — Linguagens">
           </div>
           <div class="field">
             <label for="new-exam-class">Turma</label>
@@ -1036,7 +1039,7 @@
           </div>
         </div>
 
-        <!-- Filtro de Etapa: Todos / EF (A–D) / EM (A–E) -->
+        <!-- Filtro de Etapa -->
         <div class="stage-filter" role="tablist">
           <button type="button" id="flt-ALL" class="stage-pill active" onclick="setStageFilter('ALL')">Todos os 8 Modelos</button>
           <button type="button" id="flt-EF" class="stage-pill" onclick="setStageFilter('EF')">Ensino Fundamental (A–D)</button>
@@ -1196,9 +1199,8 @@
             <div class="legend-bar">
               <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> Acerto</span>
               <span class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span> Erro</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> Em branco / Dupla marcação</span>
               <span class="legend-item"><span class="legend-dot" style="border:2px dashed #2563eb;background:transparent;"></span> Gabarito oficial</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span> Em branco</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#7c3aed;"></span> Dupla marcação</span>
             </div>
 
             <!-- Calibração Fina por Modelo (5 Sliders) -->
@@ -1227,7 +1229,7 @@
                 </div>
               </div>
               <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-                <button type="button" class="btn btn-sm btn-outline" onclick="restoreDefaultCalibration()">Restaurar Padrão</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="restoreDefaultCalibration()">Restaurar Padrão do Modelo</button>
               </div>
             </details>
           </div>
@@ -1261,12 +1263,12 @@
 
             <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
               <div class="field">
-                <label for="scan-student-name">Nome ou Matrícula do Aluno</label>
+                <label for="scan-student-name">Nome ou Matrícula do Estudante</label>
                 <input type="text" id="scan-student-name" class="input" placeholder="Ex: Ana Paula Silva — Nº 08">
               </div>
               <button type="button" class="btn btn-success btn-lg" onclick="saveStudentResult()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                Salvar Resultado do Aluno
+                Salvar Resultado
               </button>
             </div>
 
@@ -1283,7 +1285,7 @@
     <section id="tab-resultados" class="stack hidden">
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Total de Alunos</div>
+          <div class="kpi-label">Alunos Corrigidos</div>
           <div class="kpi-value" id="res-total">0</div>
         </div>
         <div class="kpi-card indigo">
@@ -1304,15 +1306,15 @@
       <!-- Desempenho por Disciplina -->
       <div class="card">
         <h3 class="card-title">Desempenho Médio por Disciplina</h3>
-        <p class="card-sub">Percentual médio de acertos da turma em cada disciplina deste modelo.</p>
+        <p class="card-sub">Percentual médio de acertos da turma respeitando as faixas atualizadas deste modelo.</p>
         <div id="res-subjects-bars" class="progress-list"></div>
       </div>
 
-      <!-- Tabela de Alunos -->
+      <!-- Tabela de Estudantes -->
       <div class="card">
         <div class="row-between">
           <div>
-            <h3 class="card-title">Alunos Corrigidos</h3>
+            <h3 class="card-title">Estudantes Corrigidos</h3>
             <p class="card-sub" id="res-exam-subtitle">Resultados da prova ativa</p>
           </div>
           <div class="row-gap">
@@ -1330,7 +1332,7 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Aluno</th>
+                <th>Estudante</th>
                 <th>Nota / Acertos</th>
                 <th>Por Disciplina</th>
                 <th style="text-align:right;">Ações</th>
@@ -1344,9 +1346,9 @@
         </div>
       </div>
 
-      <!-- Mapa de Dificuldade por Questão -->
+      <!-- Mapa de Acerto por Questão -->
       <div class="card">
-        <h3 class="card-title">Mapa de Dificuldade por Questão</h3>
+        <h3 class="card-title">Mapa de Acerto por Questão</h3>
         <p class="card-sub">Percentual de acertos e gabarito oficial de cada questão (Verde ≥ 70% • Amarelo 40–69% • Vermelho &lt; 40%).</p>
         <div id="res-difficulty-chart"></div>
       </div>
@@ -1396,14 +1398,15 @@
     'use strict';
 
     // =========================================================================
-    // 1. CATÁLOGO EXATO DOS 8 MODELOS OFICIAIS (EF: A-D | EM: A-E)
+    // 1. CATÁLOGO EXATO DOS 8 MODELOS OFICIAIS (LINGUAGENS EF & EM ATUALIZADOS)
     // =========================================================================
     const CARD_TEMPLATES = {
       mat_ef: {
         id: 'mat_ef',
         name: 'Matemática — Ensino Fundamental',
-        shortName: 'Matemática',
+        shortName: 'Matemática (EF)',
         officialHeader: 'MATEMÁTICA - ENSINO FUNDAMENTAL',
+        subtitle: 'Matemática',
         stage: 'EF',
         totalQuestions: 20,
         options: ['A', 'B', 'C', 'D'],
@@ -1421,81 +1424,12 @@
           sensitivity: 18
         }
       },
-      cie_ef: {
-        id: 'cie_ef',
-        name: 'Ciências da Natureza — Ensino Fundamental',
-        shortName: 'Ciências da Natureza',
-        officialHeader: 'CIÊNCIAS DA NATUREZA - ENSINO FUNDAMENTAL',
-        stage: 'EF',
-        totalQuestions: 15,
-        options: ['A', 'B', 'C', 'D'],
-        tables: 1,
-        rowsPerTable: 15,
-        subjects: [
-          { name: 'Ciências da Natureza', start: 1, end: 15, color: '#059669' }
-        ],
-        geometry: {
-          headerRatio: 0.065,
-          colStartX: 0.125,
-          colEndX: 0.625,
-          profRefX: 0.81,
-          bubbleRadiusRatio: 0.34,
-          sensitivity: 18
-        }
-      },
-      hum_ef: {
-        id: 'hum_ef',
-        name: 'Ciências Humanas — Ensino Fundamental',
-        shortName: 'Ciências Humanas',
-        officialHeader: 'CIÊNCIAS HUMANAS - ENSINO FUNDAMENTAL',
-        stage: 'EF',
-        totalQuestions: 30,
-        options: ['A', 'B', 'C', 'D'],
-        tables: 2,
-        rowsPerTable: 15,
-        subjects: [
-          { name: 'Geografia', start: 1, end: 15, color: '#0891b2' },
-          { name: 'História', start: 16, end: 30, color: '#d97706' }
-        ],
-        geometry: {
-          headerRatio: 0.065,
-          colStartX: 0.125,
-          colEndX: 0.625,
-          profRefX: 0.81,
-          bubbleRadiusRatio: 0.34,
-          sensitivity: 18
-        }
-      },
-      lin_ef: {
-        id: 'lin_ef',
-        name: 'Linguagens — Ensino Fundamental',
-        shortName: 'Linguagens',
-        officialHeader: 'LINGUAGENS - ENSINO FUNDAMENTAL',
-        stage: 'EF',
-        totalQuestions: 30,
-        options: ['A', 'B', 'C', 'D'],
-        tables: 2,
-        rowsPerTable: 15,
-        subjects: [
-          { name: 'Arte (Dança)', start: 1, end: 5, color: '#db2777' },
-          { name: 'Educação Física', start: 6, end: 10, color: '#ea580c' },
-          { name: 'Língua Inglesa', start: 11, end: 15, color: '#7c3aed' },
-          { name: 'Língua Portuguesa', start: 16, end: 30, color: '#2563eb' }
-        ],
-        geometry: {
-          headerRatio: 0.065,
-          colStartX: 0.125,
-          colEndX: 0.625,
-          profRefX: 0.81,
-          bubbleRadiusRatio: 0.34,
-          sensitivity: 18
-        }
-      },
       mat_em: {
         id: 'mat_em',
         name: 'Matemática e suas Tecnologias — Ensino Médio',
         shortName: 'Matemática e suas Tecnologias',
         officialHeader: 'MATEMÁTICA E SUAS TECNOLOGIAS - ENSINO MÉDIO',
+        subtitle: 'Matemática',
         stage: 'EM',
         totalQuestions: 20,
         options: ['A', 'B', 'C', 'D', 'E'],
@@ -1513,11 +1447,35 @@
           sensitivity: 18
         }
       },
-      nat_em: {
-        id: 'nat_em',
+      cn_ef: {
+        id: 'cn_ef',
+        name: 'Ciências da Natureza — Ensino Fundamental',
+        shortName: 'Ciências da Natureza (EF)',
+        officialHeader: 'CIÊNCIAS DA NATUREZA - ENSINO FUNDAMENTAL',
+        subtitle: 'Ciências da Natureza',
+        stage: 'EF',
+        totalQuestions: 15,
+        options: ['A', 'B', 'C', 'D'],
+        tables: 1,
+        rowsPerTable: 15,
+        subjects: [
+          { name: 'Ciências da Natureza', start: 1, end: 15, color: '#059669' }
+        ],
+        geometry: {
+          headerRatio: 0.065,
+          colStartX: 0.125,
+          colEndX: 0.625,
+          profRefX: 0.81,
+          bubbleRadiusRatio: 0.34,
+          sensitivity: 18
+        }
+      },
+      cn_em: {
+        id: 'cn_em',
         name: 'Ciências da Natureza e suas Tecnologias — Ensino Médio',
         shortName: 'Ciências da Natureza (EM)',
         officialHeader: 'CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS - ENSINO MÉDIO',
+        subtitle: 'Biologia, Física e Química',
         stage: 'EM',
         totalQuestions: 40,
         options: ['A', 'B', 'C', 'D', 'E'],
@@ -1537,11 +1495,36 @@
           sensitivity: 18
         }
       },
-      hum_em: {
-        id: 'hum_em',
+      ch_ef: {
+        id: 'ch_ef',
+        name: 'Ciências Humanas — Ensino Fundamental',
+        shortName: 'Ciências Humanas (EF)',
+        officialHeader: 'CIÊNCIAS HUMANAS - ENSINO FUNDAMENTAL',
+        subtitle: 'Geografia e História',
+        stage: 'EF',
+        totalQuestions: 30,
+        options: ['A', 'B', 'C', 'D'],
+        tables: 2,
+        rowsPerTable: 15,
+        subjects: [
+          { name: 'Geografia', start: 1, end: 15, color: '#0891b2' },
+          { name: 'História', start: 16, end: 30, color: '#d97706' }
+        ],
+        geometry: {
+          headerRatio: 0.065,
+          colStartX: 0.125,
+          colEndX: 0.625,
+          profRefX: 0.81,
+          bubbleRadiusRatio: 0.34,
+          sensitivity: 18
+        }
+      },
+      ch_em: {
+        id: 'ch_em',
         name: 'Ciências Humanas e Sociais Aplicadas — Ensino Médio',
         shortName: 'Ciências Humanas (EM)',
         officialHeader: 'CIÊNCIAS HUMANAS E SOCIAIS APLICADAS - ENSINO MÉDIO',
+        subtitle: 'Filosofia, Geografia, História e Sociologia',
         stage: 'EM',
         totalQuestions: 40,
         options: ['A', 'B', 'C', 'D', 'E'],
@@ -1562,21 +1545,48 @@
           sensitivity: 18
         }
       },
-      lin_em: {
-        id: 'lin_em',
+      ling_ef: {
+        id: 'ling_ef',
+        name: 'Linguagens — Ensino Fundamental',
+        shortName: 'Linguagens (EF)',
+        officialHeader: 'LINGUAGENS - ENSINO FUNDAMENTAL',
+        subtitle: 'Educação Física, Língua Inglesa, Língua Portuguesa e Arte',
+        stage: 'EF',
+        totalQuestions: 30,
+        options: ['A', 'B', 'C', 'D'],
+        tables: 2,
+        rowsPerTable: 15,
+        subjects: [
+          { name: 'Educação Física', start: 1, end: 5, color: '#ea580c' },
+          { name: 'Língua Inglesa', start: 6, end: 10, color: '#7c3aed' },
+          { name: 'Língua Portuguesa', start: 11, end: 25, color: '#2563eb' },
+          { name: 'Arte', start: 26, end: 30, color: '#db2777' }
+        ],
+        geometry: {
+          headerRatio: 0.065,
+          colStartX: 0.125,
+          colEndX: 0.625,
+          profRefX: 0.81,
+          bubbleRadiusRatio: 0.34,
+          sensitivity: 18
+        }
+      },
+      ling_em: {
+        id: 'ling_em',
         name: 'Linguagens e suas Tecnologias — Ensino Médio',
         shortName: 'Linguagens e suas Tecnologias',
         officialHeader: 'LINGUAGENS E SUAS TECNOLOGIAS - ENSINO MÉDIO',
+        subtitle: 'Educação Física, Língua Inglesa, Língua Portuguesa e Arte',
         stage: 'EM',
         totalQuestions: 40,
         options: ['A', 'B', 'C', 'D', 'E'],
         tables: 2,
         rowsPerTable: 20,
         subjects: [
-          { name: 'Arte (Dança)', start: 1, end: 7, color: '#db2777' },
-          { name: 'Educação Física', start: 8, end: 14, color: '#ea580c' },
-          { name: 'Língua Inglesa', start: 15, end: 20, color: '#7c3aed' },
-          { name: 'Língua Portuguesa', start: 21, end: 40, color: '#2563eb' }
+          { name: 'Educação Física', start: 1, end: 7, color: '#ea580c' },
+          { name: 'Língua Inglesa', start: 8, end: 13, color: '#7c3aed' },
+          { name: 'Língua Portuguesa', start: 14, end: 33, color: '#2563eb' },
+          { name: 'Arte', start: 34, end: 40, color: '#db2777' }
         ],
         geometry: {
           headerRatio: 0.052,
@@ -1589,21 +1599,33 @@
       }
     };
 
-    // Mapa de compatibilidade para backups antigos
+    // Compatibilidade retroativa total com chaves de versões anteriores do localStorage e backups JSON
     const LEGACY_TPL_MAP = {
-      ef_mat: 'mat_ef', ef_cn: 'cie_ef', ef_ch: 'hum_ef', ef_ling: 'lin_ef',
-      em_mat: 'mat_em', em_cn: 'nat_em', em_ch: 'hum_em', em_ling: 'lin_em'
+      cie_ef: 'cn_ef',
+      nat_em: 'cn_em',
+      hum_ef: 'ch_ef',
+      hum_em: 'ch_em',
+      lin_ef: 'ling_ef',
+      lin_em: 'ling_em',
+      ef_mat: 'mat_ef',
+      ef_cn: 'cn_ef',
+      ef_ch: 'ch_ef',
+      ef_ling: 'ling_ef',
+      em_mat: 'mat_em',
+      em_cn: 'cn_em',
+      em_ch: 'ch_em',
+      em_ling: 'ling_em'
     };
 
     const STORAGE_KEY = 'omr_oficial_multiareas_v3';
 
     // =========================================================================
-    // 2. ESTADO GLOBAL & PERSISTÊNCIA
+    // 2. ESTADO GLOBAL & PERSISTÊNCIA (LOCALSTORAGE)
     // =========================================================================
     let appState = {
       activeExamId: null,
       exams: [],
-      calibrations: {} // { [templateId]: { headerRatio, colStartX, colEndX, bubbleRadiusRatio, sensitivity } }
+      calibrations: {}
     };
 
     let uiStageFilter = 'ALL';
@@ -1667,6 +1689,16 @@
       };
     }
 
+    function normalizeCalibrations(rawCals) {
+      const out = {};
+      if (!rawCals || typeof rawCals !== 'object') return out;
+      Object.keys(rawCals).forEach(k => {
+        const resolved = resolveTemplateId(k);
+        out[resolved] = { ...rawCals[k] };
+      });
+      return out;
+    }
+
     function loadAppState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1675,7 +1707,7 @@
           if (parsed && Array.isArray(parsed.exams) && parsed.exams.length > 0) {
             appState.exams = parsed.exams.map(normalizeExam);
             appState.activeExamId = parsed.activeExamId || appState.exams[0].id;
-            appState.calibrations = parsed.calibrations || {};
+            appState.calibrations = normalizeCalibrations(parsed.calibrations);
           }
         }
       } catch (err) {
@@ -1806,7 +1838,7 @@
     }
 
     // =========================================================================
-    // 4. TROCA RÁPIDA DE MODELO DA PROVA ATIVA (COM CONFIRMAÇÃO SE HOUVER RESULTADOS)
+    // 4. TROCA RÁPIDA DE MODELO DA PROVA ATIVA
     // =========================================================================
     function openChangeModelModal(targetExamId) {
       const exam = targetExamId
@@ -1817,6 +1849,7 @@
       const listHTML = Object.values(CARD_TEMPLATES).map(tpl => {
         const isCur = tpl.id === exam.templateId;
         const optLbl = getOptionsLabel(tpl);
+        const subsTxt = tpl.subjects.map(s => `${s.name} (${String(s.start).padStart(2,'0')}–${String(s.end).padStart(2,'0')})`).join(' • ');
         return `
           <button type="button" class="tpl-card ${isCur ? 'selected' : ''}" style="margin-bottom:8px;" onclick="requestChangeExamTemplate('${exam.id}', '${tpl.id}')">
             <div class="tpl-head">
@@ -1827,13 +1860,14 @@
               </div>
             </div>
             <div class="tpl-meta">${tpl.totalQuestions} questões • ${tpl.tables} ${tpl.tables === 1 ? 'tabela' : 'tabelas'} (${tpl.rowsPerTable} linhas)</div>
+            <div style="font-size:11px;color:var(--text-light);">${escapeHTML(subsTxt)}</div>
           </button>
         `;
       }).join('');
 
       const warnHTML = exam.results.length > 0
         ? `<div class="alert-box alert-amber" style="margin-top:0;margin-bottom:10px;">
-             <span>Esta prova já possui <strong>${exam.results.length} resultado(s)</strong>. Ao trocar o modelo, o gabarito será adaptado e os resultados incompatíveis serão limpos após sua confirmação.</span>
+             <span>Esta prova já possui <strong>${exam.results.length} resultado(s)</strong>. Ao trocar o modelo, o gabarito será adaptado e os resultados incompatíveis serão limpos após confirmação.</span>
            </div>`
         : '';
 
@@ -1873,7 +1907,6 @@
       const newTpl = CARD_TEMPLATES[newTemplateId];
       const validSet = new Set(newTpl.options);
 
-      // Redimensiona gabarito preservando apenas letras válidas do novo modelo
       const nextKey = Array(newTpl.totalQuestions).fill(null);
       for (let i = 0; i < Math.min(exam.answerKey.length, newTpl.totalQuestions); i++) {
         const val = exam.answerKey[i];
@@ -2073,7 +2106,7 @@
     function exportBackupJSON() {
       const payload = {
         app: 'Leitor OMR Oficial — Multi-Áreas (EF & EM)',
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         data: appState
       };
@@ -2102,7 +2135,7 @@
           }
           appState.exams = data.exams.map(normalizeExam);
           appState.activeExamId = data.activeExamId || appState.exams[0].id;
-          appState.calibrations = data.calibrations || {};
+          appState.calibrations = normalizeCalibrations(data.calibrations);
           saveAppState();
           clearScannerWorkspace();
           renderAll();
@@ -2116,7 +2149,7 @@
     }
 
     // =========================================================================
-    // 6. ABA 2: GABARITO OFICIAL (100% DINÂMICO COM tpl.options — A-D E A-E)
+    // 6. ABA 2: GABARITO OFICIAL (AGRUPADO POR DISCIPLINA & SUPORTE A-D / A-E)
     // =========================================================================
     function renderGabaritoTab() {
       const exam = getActiveExam();
@@ -2126,7 +2159,7 @@
 
       document.getElementById('key-title').textContent = `Gabarito Oficial — ${exam.name}`;
       document.getElementById('key-sub').textContent =
-        `${tpl.name} • Deixe em branco as questões de outras disciplinas para correção parcial.`;
+        `${tpl.name} (${tpl.subtitle}) • Preencha todas as questões ou apenas a sua disciplina para correção parcial.`;
 
       const optBadge = document.getElementById('key-opts-badge');
       optBadge.textContent = `Alternativas: ${optLbl}`;
@@ -2136,7 +2169,6 @@
       progBadge.textContent = `${cfgCount} de ${tpl.totalQuestions} questões configuradas`;
       progBadge.className = 'badge ' + (cfgCount === tpl.totalQuestions ? 'badge-green' : cfgCount > 0 ? 'badge-indigo' : 'badge-amber');
 
-      // Atualiza dica e placeholder do Preenchimento Rápido dinamicamente
       document.getElementById('qf-hint').textContent =
         `Aceita ${tpl.options.join(', ')} | "-" ou "_" pula | "*" anula`;
       document.getElementById('qf-input').placeholder =
@@ -2153,6 +2185,12 @@
           if (exam.answerKey[q - 1] !== null) subCfg++;
         }
 
+        // Indica visualmente quando a disciplina cruza da tabela esquerda para a direita
+        const crossesTables = tpl.tables === 2 && sub.start <= tpl.rowsPerTable && sub.end > tpl.rowsPerTable;
+        const crossHint = crossesTables
+          ? `<span class="badge badge-slate" style="font-size:10px;">Tab. Esq. (${String(sub.start).padStart(2,'0')}–${String(tpl.rowsPerTable).padStart(2,'0')}) + Tab. Dir. (${String(tpl.rowsPerTable + 1).padStart(2,'0')}–${String(sub.end).padStart(2,'0')})</span>`
+          : '';
+
         const section = document.createElement('div');
         section.className = 'subject-section';
 
@@ -2162,6 +2200,7 @@
           <div class="row-gap">
             <span class="subject-dot" style="background:${sub.color};"></span>
             <strong style="font-size:14px;">${escapeHTML(sub.name)} (Q${String(sub.start).padStart(2,'0')}–Q${String(sub.end).padStart(2,'0')})</strong>
+            ${crossHint}
           </div>
           <span class="badge ${subCfg === subTotal ? 'badge-green' : 'badge-slate'}">${subCfg}/${subTotal} configuradas</span>
         `;
@@ -2183,7 +2222,6 @@
           const optsWrap = document.createElement('div');
           optsWrap.className = 'key-opts';
 
-          // Renderiza DINAMICAMENTE todas as alternativas de tpl.options (A-D ou A-E)
           tpl.options.forEach(opt => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -2275,16 +2313,15 @@
       const tpl = getActiveTemplate();
       const opts = tpl.options;
 
-      // Distribui todas as opções de tpl.options garantindo presença da letra E nos modelos EM
       for (let i = 0; i < tpl.totalQuestions; i++) {
         exam.answerKey[i] = opts[(i * 2 + Math.floor(i / opts.length)) % opts.length];
       }
-      // Garante explicitamente a última opção (E no EM) em várias questões de destaque
       if (opts.includes('E')) {
         exam.answerKey[0] = 'E';
         if (tpl.totalQuestions >= 5) exam.answerKey[4] = 'E';
         if (tpl.totalQuestions >= 10) exam.answerKey[9] = 'E';
         if (tpl.totalQuestions >= 20) exam.answerKey[19] = 'E';
+        if (tpl.totalQuestions >= 35) exam.answerKey[34] = 'E';
       }
 
       saveAppState();
@@ -2317,7 +2354,7 @@
     }
 
     // =========================================================================
-    // 7. ABA 3: CÂMERA, UPLOAD & SIMULADOR FIEL (COM COLUNA E NOS MODELOS EM)
+    // 7. ABA 3: CÂMERA, UPLOAD & SIMULADOR FIEL (COM COLCHETES MULTI-TABELA)
     // =========================================================================
     function renderScannerHeader() {
       const exam = getActiveExam();
@@ -2456,14 +2493,21 @@
       onImageLoaded();
     }
 
-    // Helper matemático: retorna centro X (0..1) da alternativa cIdx dentro da tabela
     function getOptionCenterX(cal, numOpts, cIdx) {
       const span = cal.colEndX - cal.colStartX;
       const step = span / numOpts;
       return cal.colStartX + (cIdx + 0.5) * step;
     }
 
-    // Simulador de Cartão Realista — desenha 100% conforme tpl.options (A-D ou A-E)
+    // Quebra nomes compostos em 2 linhas para os colchetes laterais do cartão simulado
+    function splitSubjectLabel(name) {
+      const parts = name.split(' ');
+      if (parts.length <= 1 || name.length <= 11) return [name];
+      const mid = Math.ceil(parts.length / 2);
+      return [parts.slice(0, mid).join(' '), parts.slice(mid).join(' ')];
+    }
+
+    // Simulador de Cartão Realista — fiel às faixas atualizadas e ao padrão SEDUC Goiás
     function generateSimulatedCard() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
@@ -2471,7 +2515,7 @@
         generateExampleKey();
       }
 
-      const cal = tpl.geometry; // Simulador usa a geometria oficial exata da gráfica
+      const cal = tpl.geometry;
       const isSingle = tpl.tables === 1;
       const W = isSingle ? 920 : 1280;
       const H = tpl.rowsPerTable >= 20 ? 1320 : tpl.rowsPerTable >= 15 ? 1140 : 900;
@@ -2491,7 +2535,7 @@
       ctx.rotate(-0.017);
       ctx.translate(-W / 2, -H / 2);
 
-      // Folha branca com sombra realista
+      // Folha branca com sombra
       ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
       ctx.shadowBlur = 24;
       ctx.shadowOffsetX = 6;
@@ -2500,7 +2544,7 @@
       ctx.fillRect(42, 24, W - 84, H - 48);
       ctx.shadowColor = 'transparent';
 
-      // Cabeçalho oficial
+      // Cabeçalho oficial + subtítulo exato das disciplinas
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.font = 'bold 26px sans-serif';
@@ -2509,14 +2553,14 @@
       if (tpl.subjects.length > 1) {
         ctx.font = '500 17px sans-serif';
         ctx.fillStyle = '#334155';
-        ctx.fillText(tpl.subjects.map(s => s.name).join(', '), W / 2, 102);
+        ctx.fillText(tpl.subtitle, W / 2, 102);
       }
 
       ctx.fillStyle = '#0f172a';
       ctx.font = '600 21px sans-serif';
       ctx.fillText('CARTÃO-RESPOSTA', W / 2, 140);
 
-      // Respostas simuladas: maioria acertos (incluindo E no EM!), 2 erros, 1 branco, 1 dupla
+      // Marcações realistas: maioria acertos, 2 erros, 1 em branco e 1 dupla marcação
       const opts = tpl.options;
       const total = tpl.totalQuestions;
       const err1 = Math.min(4, total);
@@ -2549,11 +2593,10 @@
         ctx.fillStyle = '#c4c7cc';
         ctx.fillRect(tx, ty, tw, hdrH);
 
-        // Linhas zebradas (pares cinza, ímpares brancas)
+        // Linhas zebradas fiéis à gráfica (1ª linha branca, 2ª cinza alternadas em cada tabela)
         for (let r = 0; r < rows; r++) {
-          const qNum = startQ + r;
           const ry = ty + hdrH + r * rowH;
-          ctx.fillStyle = (qNum % 2 === 0) ? '#c4c7cc' : '#ffffff';
+          ctx.fillStyle = (r % 2 === 1) ? '#c4c7cc' : '#ffffff';
           ctx.fillRect(tx, ry, tw, rowH);
         }
 
@@ -2570,13 +2613,11 @@
         }
         ctx.stroke();
 
-        // Divisória Estudante | Professor
+        // Divisória Estudante | Professor e colunas A..D(E)
         const estEndX = tx + tw * cal.colEndX;
         ctx.beginPath();
         ctx.moveTo(estEndX, ty);
         ctx.lineTo(estEndX, ty + th);
-
-        // Divisória após o número da questão e entre todas as alternativas (A..D ou A..E)
         for (let c = 0; c < numOpts; c++) {
           const vx = tx + tw * cal.colStartX + c * colStepPx;
           ctx.moveTo(vx, ty + hdrH);
@@ -2596,7 +2637,7 @@
         ctx.fillText('Estudante', tx + (tw * cal.colEndX) / 2, ty + hdrH * 0.52);
         ctx.fillText('Professor', estEndX + (tw * (1 - cal.colEndX)) / 2, ty + hdrH * 0.52);
 
-        // Questões e Bolinhas (dinâmicas para A-D ou A-E)
+        // Questões e bolinhas (dinâmicas para A-D ou A-E)
         const rad = Math.min(colStepPx, rowH) * cal.bubbleRadiusRatio;
         for (let r = 0; r < rows; r++) {
           const qNum = startQ + r;
@@ -2610,19 +2651,16 @@
           opts.forEach((opt, cIdx) => {
             const cx = tx + tw * getOptionCenterX(cal, numOpts, cIdx);
 
-            // Círculo impresso
             ctx.beginPath();
             ctx.arc(cx, cy, rad, 0, Math.PI * 2);
             ctx.strokeStyle = '#111827';
             ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // Letra impressa (A, B, C, D ou A, B, C, D, E)
             ctx.fillStyle = '#111827';
             ctx.font = `600 ${Math.round(rad * 1.15)}px sans-serif`;
             ctx.fillText(opt, cx, cy + 1);
 
-            // Preenchimento realista de caneta
             if (marks.includes(opt)) {
               ctx.beginPath();
               ctx.arc(cx + 0.4, cy - 0.3, rad * 0.90, 0, Math.PI * 2);
@@ -2633,6 +2671,7 @@
         }
       };
 
+      // Colchete lateral automático (divide disciplinas que cruzam colunas à esquerda e à direita)
       const drawBracket = (side, tx, ty, tw, th, startQ, rows, sub) => {
         const s0 = Math.max(sub.start, startQ);
         const s1 = Math.min(sub.end, startQ + rows - 1);
@@ -2643,30 +2682,38 @@
         const y0 = ty + hdrH + (s0 - startQ + 0.22) * rowH;
         const y1 = ty + hdrH + (s1 - startQ + 0.78) * rowH;
         const yMid = (y0 + y1) / 2;
+        const lines = splitSubjectLabel(sub.name);
+        const lineH = 17;
 
         ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         if (side === 'left') {
-          const bx = tx - 18;
-          ctx.moveTo(bx + 8, y0); ctx.lineTo(bx, y0); ctx.lineTo(bx, y1); ctx.lineTo(bx + 8, y1);
-          ctx.moveTo(bx, yMid); ctx.lineTo(bx - 8, yMid);
+          const bx = tx - 14;
+          ctx.moveTo(bx + 7, y0); ctx.lineTo(bx, y0); ctx.lineTo(bx, y1); ctx.lineTo(bx + 7, y1);
+          ctx.moveTo(bx, yMid); ctx.lineTo(bx - 7, yMid);
           ctx.stroke();
           ctx.fillStyle = '#111827';
-          ctx.font = '600 15px sans-serif';
+          ctx.font = '600 14px sans-serif';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          ctx.fillText(sub.name, bx - 12, yMid);
+          lines.forEach((ln, idx) => {
+            const ly = yMid + (idx - (lines.length - 1) / 2) * lineH;
+            ctx.fillText(ln, bx - 11, ly);
+          });
         } else {
-          const bx = tx + tw + 18;
-          ctx.moveTo(bx - 8, y0); ctx.lineTo(bx, y0); ctx.lineTo(bx, y1); ctx.lineTo(bx - 8, y1);
-          ctx.moveTo(bx, yMid); ctx.lineTo(bx + 8, yMid);
+          const bx = tx + tw + 14;
+          ctx.moveTo(bx - 7, y0); ctx.lineTo(bx, y0); ctx.lineTo(bx, y1); ctx.lineTo(bx - 7, y1);
+          ctx.moveTo(bx, yMid); ctx.lineTo(bx + 7, yMid);
           ctx.stroke();
           ctx.fillStyle = '#111827';
-          ctx.font = '600 15px sans-serif';
+          ctx.font = '600 14px sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(sub.name, bx + 12, yMid);
+          lines.forEach((ln, idx) => {
+            const ly = yMid + (idx - (lines.length - 1) / 2) * lineH;
+            ctx.fillText(ln, bx + 11, ly);
+          });
         }
       };
 
@@ -2675,11 +2722,11 @@
 
       if (isSingle) {
         const tableW = 470;
-        const tableX = Math.round((W - tableW) / 2) + 32;
+        const tableX = Math.round((W - tableW) / 2) + 34;
         drawOfficialTable(tableX, tableTop, tableW, tableH, 1, tpl.rowsPerTable);
         tpl.subjects.forEach(s => drawBracket('left', tableX, tableTop, tableW, tableH, 1, tpl.rowsPerTable, s));
       } else {
-        const tableW = 450;
+        const tableW = 445;
         const gap = 36;
         const x1 = Math.round((W - (tableW * 2 + gap)) / 2);
         const x2 = x1 + tableW + gap;
@@ -2691,7 +2738,7 @@
         });
       }
 
-      // Gradiente leve de luz de sala de aula
+      // Gradiente leve de iluminação
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, 'rgba(255,255,255,0.03)');
       grad.addColorStop(1, 'rgba(15,23,42,0.12)');
@@ -2715,7 +2762,7 @@
     }
 
     // =========================================================================
-    // 8. MOTOR DE VISÃO COMPUTACIONAL (DETECÇÃO + HOMOGRAFIA 3x3 + OMR DINÂMICO)
+    // 8. MOTOR DE VISÃO COMPUTACIONAL (DETECÇÃO + HOMOGRAFIA 3x3 + OMR)
     // =========================================================================
     function resetDefaultQuads() {
       const tpl = getActiveTemplate();
@@ -2916,7 +2963,7 @@
       document.getElementById('detect-hint').textContent = 'Detecção automática incerta — encaixe manualmente os cantos coloridos nas quinas pretas.';
     }
 
-    // Homografia 3x3 [0..1]x[0..1] -> quad na imagem original via Eliminação de Gauss
+    // Resolve matriz de homografia 3x3 ([0..1]x[0..1] -> quad) via Eliminação de Gauss
     function computeHomography(quad) {
       const unit = [[0, 0], [1, 0], [1, 1], [0, 1]];
       const dst = quad.map(p => [p.x, p.y]);
@@ -2986,7 +3033,7 @@
       return cnt > 0 ? sum / cnt : 255;
     }
 
-    // Amostragem de referência na coluna "Professor" da mesma linha (mesmo fundo branco/cinza)
+    // Amostragem na coluna "Professor" da mesma linha (referência de iluminação/zebrado)
     function sampleProfessorRef(srcData, srcW, srcH, h, profRefX, cv, rowFrac) {
       let sum = 0, cnt = 0;
       const du = 0.055;
@@ -3021,7 +3068,6 @@
       const srcH = srcCanvas.height;
       const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
 
-      // Preserva correções manuais já aplicadas nesta foto
       const prevManual = {};
       currentReadings.forEach(r => { if (r.manual !== null) prevManual[r.q] = r.manual; });
       currentReadings = [];
@@ -3030,10 +3076,8 @@
       const rowFrac = (1 - cal.headerRatio) / tpl.rowsPerTable;
       const colStepX = (cal.colEndX - cal.colStartX) / numOpts;
 
-      // Raio visual da bolinha em coordenadas normalizadas [0..1]
       const visRx = colStepX * cal.bubbleRadiusRatio;
       const visRy = rowFrac * cal.bubbleRadiusRatio;
-      // Miolo interno (~68% do raio) para descartar a borda preta da bolinha
       const innerRx = visRx * 0.68;
       const innerRy = visRy * 0.68;
 
@@ -3058,18 +3102,16 @@
           for (let cIdx = 0; cIdx < numOpts; cIdx++) {
             const cu = getOptionCenterX(cal, numOpts, cIdx);
             bubbleCoords.push({ u: cu, v: cv });
-            const lum = sampleEllipseLum(srcData, srcW, srcH, h, cu, cv, innerRx, innerRy, 5);
-            lums.push(lum);
+            lums.push(sampleEllipseLum(srcData, srcW, srcH, h, cu, cv, innerRx, innerRy, 5));
           }
 
-          // Neutralização do zebrado cinza e das letras impressas A..D(E)
+          // Neutralização do fundo zebrado e das letras impressas
           const sorted = [...lums].sort((a, b) => a - b);
           const nBright = numOpts >= 5 ? 3 : 2;
           let brightSum = 0;
           for (let k = sorted.length - nBright; k < sorted.length; k++) brightSum += sorted[k];
           const emptyRowRef = brightSum / nBright;
 
-          // Se até a bolinha mais clara estiver muito mais escura que a célula Professor, todas foram marcadas
           const profDrop = ((profLum - sorted[sorted.length - 1]) / Math.max(70, profLum)) * 100;
           const allDark = profDrop > (cal.sensitivity + 16);
 
@@ -3121,7 +3163,7 @@
       renderScannerAuditPanel();
     }
 
-    // Desenha a foto original + auditoria visual em todas as colunas (incluindo E) + pinos + lupa 3x
+    // Desenha a foto + auditoria visual (verde/vermelho/âmbar/azul tracejado) + pinos + lupa 3x
     function drawScannerCanvas() {
       const canvas = document.getElementById('scanner-canvas');
       canvas.width = srcCanvas.width;
@@ -3152,14 +3194,13 @@
         ctx.restore();
       };
 
-      // 1. Círculos de Auditoria sobre a foto (itera sobre tpl.options completo!)
+      // 1. Auditoria Visual sobre todas as bolinhas (A–D ou A–E)
       currentReadings.forEach(item => {
         const h = currentHomographies[item.tableIdx];
         if (!h) return;
 
         opts.forEach((opt, cIdx) => {
           const bc = item.bubbleCoords[cIdx];
-          // Guia fina em cada bolinha para validar calibração
           drawProjectedRing(h, bc.u, bc.v, item.visRx * 0.8, item.visRy * 0.8, 'rgba(100,116,139,0.28)', Math.max(1, lineBase * 0.45), false);
 
           const isMarked = (item.finalAns === opt) || (item.finalAns === 'DUPLA' && item.markedIndices.includes(cIdx));
@@ -3174,12 +3215,11 @@
             }
           } else {
             if (isMarked) {
-              const col = item.status === 'acerto' ? '#059669' : item.status === 'dupla' ? '#7c3aed' : '#e11d48';
+              const col = item.status === 'acerto' ? '#059669' : item.status === 'dupla' ? '#d97706' : '#e11d48';
               drawProjectedRing(h, bc.u, bc.v, item.visRx * 1.14, item.visRy * 1.14, col, lineBase * 1.85, false);
             }
-            // Gabarito oficial destacado em azul tracejado quando errou, deixou em branco ou marcou dupla (inclusive na coluna E!)
             if (item.official === opt && item.status !== 'acerto') {
-              const refColor = item.status === 'branco' ? '#f59e0b' : '#2563eb';
+              const refColor = item.status === 'branco' ? '#d97706' : '#2563eb';
               drawProjectedRing(h, bc.u, bc.v, item.visRx * 1.32, item.visRy * 1.32, refColor, lineBase * 1.55, true);
             }
           }
@@ -3214,7 +3254,7 @@
         });
       });
 
-      // 3. Lupa de precisão 3x com mira em cruz ao arrastar qualquer canto
+      // 3. Lupa circular de precisão 3x ao arrastar qualquer canto
       if (activeDrag) {
         const pt = quads[activeDrag.tableIdx][activeDrag.cornerIdx];
         const loupeSize = Math.max(150, Math.min(srcCanvas.width, srcCanvas.height) * 0.26);
@@ -3318,7 +3358,7 @@
     }
 
     // =========================================================================
-    // 9. CALIBRAÇÃO FINA POR MODELO (5 SLIDERS)
+    // 9. CALIBRAÇÃO FINA POR MODELO (5 CONTROLES)
     // =========================================================================
     function syncCalibrationSliders() {
       const tpl = getActiveTemplate();
@@ -3372,7 +3412,7 @@
     }
 
     // =========================================================================
-    // 10. CÁLCULO DE NOTA (0–10), REVISÃO MANUAL DINÂMICA & SALVAMENTO
+    // 10. CÁLCULO DE NOTA (0–10), REVISÃO MANUAL & SALVAMENTO
     // =========================================================================
     function computeEvaluation(answers, answerKey, tpl) {
       let validCount = 0;
@@ -3463,7 +3503,6 @@
       });
     }
 
-    // Modal de correção manual — usa DINAMICAMENTE tpl.options (inclui E nos modelos EM!)
     function openManualOverrideModal(item) {
       const tpl = getActiveTemplate();
       const choices = [...tpl.options, 'BRANCO', 'DUPLA'];
@@ -3499,7 +3538,7 @@
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
       const nameInput = document.getElementById('scan-student-name');
-      const student = nameInput.value.trim() || `Aluno ${exam.results.length + 1}`;
+      const student = nameInput.value.trim() || `Estudante ${exam.results.length + 1}`;
       const answers = currentReadings.map(r => r.finalAns);
       const ev = computeEvaluation(answers, exam.answerKey, tpl);
 
@@ -3520,7 +3559,7 @@
     }
 
     // =========================================================================
-    // 11. ABA 4: RESULTADOS, MAPA DE DIFICULDADE & EXPORTAÇÃO CSV
+    // 11. ABA 4: RESULTADOS, MAPA POR QUESTÃO & EXPORTAÇÃO CSV (EXCEL BR)
     // =========================================================================
     function renderResultsTab() {
       const exam = getActiveExam();
@@ -3552,7 +3591,7 @@
         document.getElementById('res-min-grade').textContent = '0.0';
       }
 
-      // Barras por Disciplina
+      // Desempenho médio por disciplina
       document.getElementById('res-subjects-bars').innerHTML = tpl.subjects.map((sub, sIdx) => {
         let avgPct = 0;
         let hasValid = false;
@@ -3576,7 +3615,7 @@
         `;
       }).join('');
 
-      // Tabela de Alunos
+      // Tabela de Estudantes
       const tbody = document.getElementById('res-tbody');
       const emptyEl = document.getElementById('res-empty');
       tbody.innerHTML = '';
@@ -3612,7 +3651,7 @@
         });
       }
 
-      // Mapa de Dificuldade por Questão (mostra gabarito oficial inclusive E!)
+      // Mapa de Acerto por Questão agrupado por disciplina
       const chartWrap = document.getElementById('res-difficulty-chart');
       chartWrap.innerHTML = '';
 
@@ -3727,7 +3766,6 @@
       showToast('Resultados apagados.');
     }
 
-    // Exportação CSV (UTF-8 BOM + ";" + colunas exatas com suporte completo à alternativa E)
     function exportActiveExamCSV() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
@@ -3741,7 +3779,7 @@
       const qCols = Array.from({ length: tpl.totalQuestions }, (_, i) => `Q${String(i + 1).padStart(2, '0')}`);
 
       const headers = [
-        'Prova', 'Turma', 'Modelo', 'Alternativas', 'Aluno', 'Data',
+        'Prova', 'Turma', 'Modelo', 'Alternativas', 'Estudante', 'Data',
         'Acertos', 'Validas', 'Nota', 'Percentual',
         ...subCols,
         ...qCols
@@ -3749,7 +3787,6 @@
 
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
-      // Linha de referência do gabarito oficial
       const validTotal = getConfiguredKeyCount(exam);
       const keyRow = [
         esc(exam.name),
