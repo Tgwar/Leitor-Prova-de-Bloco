@@ -435,30 +435,57 @@
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: stretch;
       gap: 10px;
-      flex-wrap: wrap;
       background: var(--surface);
+      min-width: 0;
     }
     .exam-item.is-active {
       border-color: var(--primary);
       background: #f8faff;
       box-shadow: inset 4px 0 0 var(--primary);
     }
-
-    /* ================= ABA 2: GABARITO (100% RESPONSIVO A-E) ================= */
-    .quick-fill-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 12px;
+    .exam-info {
+      min-width: 0;
+      flex: 1;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
+    }
+    .exam-title-line {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+    .exam-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .exam-meta-line {
+      font-size: 12px;
+      color: var(--text-light);
+      line-height: 1.35;
+    }
+    .exam-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
+    /* ================= ABA 2: GABARITO (100% RESPONSIVO A-E) ================= */
     .subject-section {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -919,6 +946,7 @@
     @media (min-width: 640px) {
       .form-grid { grid-template-columns: 1.4fr 1fr; }
       .templates-grid { grid-template-columns: repeat(2, 1fr); }
+      .exam-item { flex-direction: row; align-items: center; justify-content: space-between; }
       .scanner-actions { grid-template-columns: repeat(3, 1fr); }
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
       .review-grid { grid-template-columns: repeat(10, 1fr); }
@@ -942,6 +970,35 @@
       }
       .slider-grid { grid-template-columns: repeat(3, 1fr); }
     }
+
+    /* ================= CAPTURA DE GABARITO OFICIAL POR FOTO ================= */
+    .key-photo-strip {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .key-mode-banner {
+      background: linear-gradient(135deg, #312e81, #4f46e5);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+    .q-pill.key-ok { background: #eef2ff; border-color: #818cf8; color: #3730a3; }
+    .q-pill.key-warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .q-pill.key-empty { background: #fff; border-color: var(--border); color: var(--text-light); }
   </style>
 </head>
 <body>
@@ -1100,16 +1157,22 @@
           </button>
         </div>
 
-        <!-- Preenchimento Rápido por Texto -->
-        <div class="quick-fill-box">
-          <div class="row-between">
-            <span style="font-size:12px;font-weight:800;color:var(--text);">Preenchimento Rápido por Texto</span>
-            <span id="qf-hint" style="font-size:11px;color:var(--text-light);">Aceita A–D, "-" ou "_" para pular, "*" para anular</span>
+        <!-- Preencher Gabarito Oficial por Foto -->
+        <div class="key-photo-strip">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--primary);">Preencher Gabarito Oficial por Foto</div>
+            <div style="font-size:12px;color:var(--text-muted);">Fotografe ou carregue um cartão preenchido com as respostas oficiais para marcar automaticamente.</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input type="number" id="qf-start" class="input" min="1" value="1" style="width:82px;" title="Questão inicial" aria-label="Questão inicial">
-            <input type="text" id="qf-input" class="input" style="flex:1;min-width:180px;" placeholder="Ex: A B C D E A C...">
-            <button type="button" class="btn btn-sm btn-soft" onclick="applyQuickFillText()">Aplicar Sequência</button>
+          <div class="row-gap">
+            <button type="button" class="btn btn-sm btn-primary" onclick="startAnswerKeyCapture('camera')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Tirar Foto do Gabarito
+            </button>
+            <label class="btn btn-sm btn-outline" style="cursor:pointer;background:#fff;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+              Carregar Foto do Gabarito
+              <input type="file" id="key-photo-input" accept="image/*" class="hidden" onchange="handleKeyPhotoFile(event)">
+            </label>
           </div>
         </div>
       </div>
@@ -1120,10 +1183,21 @@
 
     <!-- ==================== ABA 3: SCANNER OMR ==================== -->
     <section id="tab-scanner" class="stack hidden">
+      <!-- Banner Exclusivo: Modo Captura de Gabarito Oficial -->
+      <div id="key-mode-banner" class="key-mode-banner hidden">
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:13px;font-weight:800;letter-spacing:0.01em;">Modo: Captura do Gabarito Oficial</div>
+          <div style="font-size:12px;opacity:0.92;margin-top:2px;">Fotografe ou carregue o cartão com as respostas oficiais marcadas. Ajuste os cantos se necessário e clique em Aplicar ao Gabarito Oficial.</div>
+        </div>
+        <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="cancelAnswerKeyCapture()">
+          Cancelar e Voltar ao Gabarito
+        </button>
+      </div>
+
       <div class="card">
         <div class="row-between">
           <div>
-            <h2 class="card-title">Capturar Cartão-Resposta</h2>
+            <h2 class="card-title" id="scanner-card-title">Capturar Cartão-Resposta</h2>
             <p class="card-sub" id="scanner-tpl-subtitle">Modelo ativo: Matemática — EF • 20 questões (A–D)</p>
           </div>
           <div class="row-gap">
@@ -1150,11 +1224,18 @@
           </button>
         </div>
 
+        <input type="file" id="native-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)">
+
         <div id="camera-alert" class="alert-box alert-amber hidden">
           <svg width="20" height="20" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
-          <div>
+          <div style="flex:1;">
             <strong>Câmera indisponível</strong>
             <div id="camera-alert-msg" style="font-size:12px;margin-top:2px;"></div>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-xs btn-primary" onclick="document.getElementById('native-camera-input').click()">
+                Usar Câmera Nativa
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1196,11 +1277,17 @@
               <canvas id="scanner-canvas"></canvas>
             </div>
 
-            <div class="legend-bar">
+            <div id="student-legend-bar" class="legend-bar">
               <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> Acerto</span>
               <span class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span> Erro</span>
               <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> Em branco / Dupla marcação</span>
               <span class="legend-item"><span class="legend-dot" style="border:2px dashed #2563eb;background:transparent;"></span> Gabarito oficial</span>
+            </div>
+
+            <div id="key-legend-bar" class="legend-bar hidden">
+              <span class="legend-item"><span class="legend-dot" style="background:#4f46e5;"></span> Alternativa detectada / anulada</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> Dupla marcação (revisar)</span>
+              <span class="legend-item"><span class="legend-dot" style="border:1.5px solid #94a3b8;background:transparent;"></span> Bolinha vazia</span>
             </div>
 
             <!-- Calibração Fina por Modelo (5 Sliders) -->
@@ -1236,45 +1323,94 @@
 
           <!-- Coluna Direita: Nota, Disciplinas, Salvar e Revisão Manual -->
           <div class="card stack">
-            <div class="kpi-grid">
-              <div class="kpi-card indigo">
-                <div class="kpi-label">Nota (0–10)</div>
-                <div class="kpi-value" id="scan-grade">0.0</div>
-                <div class="kpi-sub" id="scan-pct">0%</div>
+            <!-- Painel Modo Aluno (100% original) -->
+            <div id="student-audit-panel" class="stack">
+              <div class="kpi-grid">
+                <div class="kpi-card indigo">
+                  <div class="kpi-label">Nota (0–10)</div>
+                  <div class="kpi-value" id="scan-grade">0.0</div>
+                  <div class="kpi-sub" id="scan-pct">0%</div>
+                </div>
+                <div class="kpi-card green">
+                  <div class="kpi-label">Acertos</div>
+                  <div class="kpi-value" id="scan-hits">0/0</div>
+                </div>
+                <div class="kpi-card red">
+                  <div class="kpi-label">Erros</div>
+                  <div class="kpi-value" id="scan-errors">0</div>
+                </div>
+                <div class="kpi-card amber">
+                  <div class="kpi-label">Brancos / Duplas</div>
+                  <div class="kpi-value" id="scan-bd">0 / 0</div>
+                </div>
               </div>
-              <div class="kpi-card green">
-                <div class="kpi-label">Acertos</div>
-                <div class="kpi-value" id="scan-hits">0/0</div>
+
+              <div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-light);">Desempenho por Disciplina</div>
+                <div id="scan-subject-badges" class="subject-badges"></div>
               </div>
-              <div class="kpi-card red">
-                <div class="kpi-label">Erros</div>
-                <div class="kpi-value" id="scan-errors">0</div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+                <div class="field">
+                  <label for="scan-student-name">Nome ou Matrícula do Estudante</label>
+                  <input type="text" id="scan-student-name" class="input" placeholder="Ex: Ana Paula Silva — Nº 08">
+                </div>
+                <button type="button" class="btn btn-success btn-lg" onclick="saveStudentResult()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                  Salvar Resultado
+                </button>
               </div>
-              <div class="kpi-card amber">
-                <div class="kpi-label">Brancos / Duplas</div>
-                <div class="kpi-value" id="scan-bd">0 / 0</div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--border);">
+                <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Grade de Auditoria (clique na questão para corrigir manualmente):</div>
+                <div id="scan-review-container"></div>
               </div>
             </div>
 
-            <div>
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-light);">Desempenho por Disciplina</div>
-              <div id="scan-subject-badges" class="subject-badges"></div>
-            </div>
-
-            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
-              <div class="field">
-                <label for="scan-student-name">Nome ou Matrícula do Estudante</label>
-                <input type="text" id="scan-student-name" class="input" placeholder="Ex: Ana Paula Silva — Nº 08">
+            <!-- Painel Modo Captura do Gabarito Oficial -->
+            <div id="key-capture-audit-panel" class="stack hidden">
+              <div class="kpi-grid">
+                <div class="kpi-card indigo">
+                  <div class="kpi-label">Detectadas</div>
+                  <div class="kpi-value" id="keycap-detected">0</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Em Branco</div>
+                  <div class="kpi-value" id="keycap-blanks">0</div>
+                </div>
+                <div class="kpi-card amber">
+                  <div class="kpi-label">Duplas</div>
+                  <div class="kpi-value" id="keycap-doubles">0</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Total</div>
+                  <div class="kpi-value" id="keycap-total">0</div>
+                </div>
               </div>
-              <button type="button" class="btn btn-success btn-lg" onclick="saveStudentResult()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                Salvar Resultado
-              </button>
-            </div>
 
-            <div style="padding-top:10px;border-top:1px solid var(--border);">
-              <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Grade de Auditoria (clique na questão para corrigir manualmente):</div>
-              <div id="scan-review-container"></div>
+              <div id="keycap-double-warn" class="alert-box alert-amber hidden" style="margin-top:0;">
+                <svg width="18" height="18" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
+                <div style="font-size:12px;">Há questão(ões) com <strong>dupla marcação</strong>. Clique na questão abaixo para escolher a alternativa oficial correta antes de aplicar.</div>
+              </div>
+
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" id="keycap-keep-existing"> Manter respostas já salvas onde a foto estiver em branco (correção parcial)
+              </label>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-success btn-lg" onclick="applyCapturedAnswerKey()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                  Aplicar ao Gabarito Oficial
+                </button>
+                <button type="button" class="btn btn-outline" onclick="cancelAnswerKeyCapture()">
+                  Cancelar e Voltar
+                </button>
+              </div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--border);">
+                <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Revisão do Gabarito Detectado (clique na questão para ajustar):</div>
+                <div id="keycap-review-container"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1636,6 +1772,7 @@
     const srcCanvas = document.createElement('canvas');
     const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
     let hasImage = false;
+    let scannerMode = 'student'; // 'student' | 'answerKey'
     let quads = [];
     let currentReadings = [];
     let currentHomographies = [];
@@ -1766,6 +1903,7 @@
       renderProvasTab();
       renderGabaritoTab();
       renderScannerHeader();
+      updateScannerModeUI();
       syncCalibrationSliders();
       renderResultsTab();
     }
@@ -1797,6 +1935,10 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      if (tab !== 'scanner' && scannerMode !== 'student') {
+        scannerMode = 'student';
+        updateScannerModeUI();
+      }
       ['provas', 'gabarito', 'scanner', 'resultados'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`dnav-${t}`).classList.toggle('active', t === tab);
@@ -1806,6 +1948,7 @@
       if (tab !== 'scanner') closeCamera();
       if (tab === 'gabarito') renderGabaritoTab();
       if (tab === 'scanner') {
+        updateScannerModeUI();
         renderScannerHeader();
         syncCalibrationSliders();
         if (hasImage) processOMR();
@@ -2001,20 +2144,18 @@
         const item = document.createElement('div');
         item.className = 'exam-item' + (isActive ? ' is-active' : '');
         item.innerHTML = `
-          <div style="min-width:0;flex:1;">
-            <div class="row-gap" style="gap:5px;">
+          <div class="exam-info">
+            <div class="exam-title-line" title="${escapeHTML(ex.name)}">${escapeHTML(ex.name)}</div>
+            <div class="exam-badges-row">
               <span class="badge ${tpl.stage === 'EM' ? 'badge-violet' : 'badge-indigo'}">${tpl.stage}</span>
               <span class="badge ${tpl.options.length === 5 ? 'badge-opt-ae' : 'badge-opt-ad'}">${optLbl}</span>
-              <strong style="font-size:14px;">${escapeHTML(ex.name)}</strong>
               ${isActive ? '<span class="badge badge-green">Ativa</span>' : ''}
             </div>
-            <div style="font-size:12px;color:var(--text-light);margin-top:4px;">
-              ${escapeHTML(tpl.shortName)} (${tpl.totalQuestions}Q)
-              ${ex.turma ? ' • Turma: <strong>' + escapeHTML(ex.turma) + '</strong>' : ''}
-              • Gabarito: ${cfg}/${tpl.totalQuestions} • Alunos: ${ex.results.length}
+            <div class="exam-meta-line">
+              ${escapeHTML(tpl.shortName)} (${tpl.totalQuestions}Q)${ex.turma ? ' • Turma: <strong>' + escapeHTML(ex.turma) + '</strong>' : ''} • Gabarito: ${cfg}/${tpl.totalQuestions} • Alunos: ${ex.results.length}
             </div>
           </div>
-          <div class="row-gap">
+          <div class="exam-actions-row">
             ${!isActive
               ? `<button type="button" class="btn btn-xs btn-primary" onclick="selectExam('${ex.id}')">Ativar</button>`
               : `<button type="button" class="btn btn-xs btn-soft" onclick="switchTab('gabarito')">Gabarito</button>`}
@@ -2169,12 +2310,6 @@
       progBadge.textContent = `${cfgCount} de ${tpl.totalQuestions} questões configuradas`;
       progBadge.className = 'badge ' + (cfgCount === tpl.totalQuestions ? 'badge-green' : cfgCount > 0 ? 'badge-indigo' : 'badge-amber');
 
-      document.getElementById('qf-hint').textContent =
-        `Aceita ${tpl.options.join(', ')} | "-" ou "_" pula | "*" anula`;
-      document.getElementById('qf-input').placeholder =
-        `Ex: ${tpl.options.join(' ')} ${tpl.options.slice().reverse().join(' ')}...`;
-      document.getElementById('qf-start').max = tpl.totalQuestions;
-
       const container = document.getElementById('key-subjects-container');
       container.innerHTML = '';
 
@@ -2185,7 +2320,6 @@
           if (exam.answerKey[q - 1] !== null) subCfg++;
         }
 
-        // Indica visualmente quando a disciplina cruza da tabela esquerda para a direita
         const crossesTables = tpl.tables === 2 && sub.start <= tpl.rowsPerTable && sub.end > tpl.rowsPerTable;
         const crossHint = crossesTables
           ? `<span class="badge badge-slate" style="font-size:10px;">Tab. Esq. (${String(sub.start).padStart(2,'0')}–${String(tpl.rowsPerTable).padStart(2,'0')}) + Tab. Dir. (${String(tpl.rowsPerTable + 1).padStart(2,'0')}–${String(sub.end).padStart(2,'0')})</span>`
@@ -2262,52 +2396,6 @@
       });
     }
 
-    function applyQuickFillText() {
-      const exam = getActiveExam();
-      const tpl = getActiveTemplate();
-      const inputEl = document.getElementById('qf-input');
-      const startEl = document.getElementById('qf-start');
-
-      const startQ = Math.max(1, Math.min(tpl.totalQuestions, parseInt(startEl.value, 10) || 1));
-      const raw = inputEl.value.toUpperCase();
-      const validSet = new Set(tpl.options);
-      const tokens = [];
-      let ignoredE = 0;
-
-      for (let i = 0; i < raw.length; i++) {
-        const ch = raw[i];
-        if (validSet.has(ch)) {
-          tokens.push(ch);
-        } else if (ch === '*') {
-          tokens.push('ANULADA');
-        } else if (ch === '-' || ch === '_') {
-          tokens.push(null);
-        } else if (ch === 'E' && !validSet.has('E')) {
-          ignoredE++;
-        }
-      }
-
-      if (tokens.length === 0) {
-        showToast(`Nenhuma alternativa válida (${getOptionsLabel(tpl)}) encontrada.`);
-        return;
-      }
-
-      let applied = 0;
-      for (let i = 0; i < tokens.length && (startQ - 1 + i) < tpl.totalQuestions; i++) {
-        exam.answerKey[startQ - 1 + i] = tokens[i];
-        applied++;
-      }
-
-      saveAppState();
-      inputEl.value = '';
-      renderGabaritoTab();
-      renderProvasTab();
-      renderScannerHeader();
-
-      const extra = ignoredE > 0 ? ` (${ignoredE} letra(s) "E" ignoradas pois este modelo é A–D)` : '';
-      showToast(`${applied} questão(ões) preenchida(s) a partir da Q${String(startQ).padStart(2,'0')}${extra}.`);
-    }
-
     function generateExampleKey() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
@@ -2351,6 +2439,84 @@
       renderProvasTab();
       renderScannerHeader();
       showToast('Gabarito limpo.');
+    }
+
+    // =========================================================================
+    // 6B. FLUXO DE CAPTURA DO GABARITO OFICIAL POR FOTO
+    // =========================================================================
+    function updateScannerModeUI() {
+      const isKey = scannerMode === 'answerKey';
+      document.getElementById('key-mode-banner').classList.toggle('hidden', !isKey);
+      document.getElementById('scanner-card-title').textContent = isKey
+        ? 'Capturar Gabarito Oficial por Foto'
+        : 'Capturar Cartão-Resposta';
+      document.getElementById('student-audit-panel').classList.toggle('hidden', isKey);
+      document.getElementById('key-capture-audit-panel').classList.toggle('hidden', !isKey);
+      document.getElementById('student-legend-bar').classList.toggle('hidden', isKey);
+      document.getElementById('key-legend-bar').classList.toggle('hidden', !isKey);
+    }
+
+    function startAnswerKeyCapture(source) {
+      scannerMode = 'answerKey';
+      clearScannerWorkspace();
+      switchTab('scanner');
+      if (source === 'camera') {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          openCamera();
+          document.getElementById('native-camera-input').click();
+        } else {
+          openCamera();
+        }
+      }
+    }
+
+    function handleKeyPhotoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      scannerMode = 'answerKey';
+      clearScannerWorkspace();
+      switchTab('scanner');
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => loadDrawableToSrcCanvas(img, img.width, img.height);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function cancelAnswerKeyCapture() {
+      scannerMode = 'student';
+      clearScannerWorkspace();
+      updateScannerModeUI();
+      switchTab('gabarito');
+    }
+
+    function applyCapturedAnswerKey() {
+      if (currentReadings.length === 0) return;
+      const exam = getActiveExam();
+      const tpl = getActiveTemplate();
+      const validSet = new Set(tpl.options);
+      const keepExisting = document.getElementById('keycap-keep-existing').checked;
+
+      let filledCount = 0;
+      currentReadings.forEach(item => {
+        const idx = item.q - 1;
+        if (validSet.has(item.finalAns) || item.finalAns === 'ANULADA') {
+          exam.answerKey[idx] = item.finalAns;
+          filledCount++;
+        } else if (!keepExisting) {
+          exam.answerKey[idx] = null;
+        }
+      });
+
+      saveAppState();
+      scannerMode = 'student';
+      clearScannerWorkspace();
+      renderAll();
+      switchTab('gabarito');
+      showToast(`Gabarito oficial preenchido automaticamente (${filledCount} questão(ões))!`);
     }
 
     // =========================================================================
@@ -2420,7 +2586,7 @@
       alertBox.classList.add('hidden');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alertMsg.textContent = 'O navegador exige HTTPS ou localhost para abrir a câmera. Você ainda pode usar "Carregar Foto" ou "Testar Cartão Simulado".';
+        alertMsg.textContent = 'O navegador exige HTTPS ou localhost para abrir a câmera ao vivo. Use "Usar Câmera Nativa", "Carregar Foto" ou "Testar Cartão Simulado".';
         alertBox.classList.remove('hidden');
         return;
       }
@@ -2441,7 +2607,7 @@
         updateCameraGuideOverlay();
         document.getElementById('camera-panel').classList.remove('hidden');
       } catch (err) {
-        alertMsg.textContent = `Erro ao abrir a câmera (${err.name}). Verifique a permissão no navegador ou use "Carregar Foto".`;
+        alertMsg.textContent = `Erro ao abrir a câmera (${err.name}). Verifique a permissão no navegador ou use "Usar Câmera Nativa" / "Carregar Foto".`;
         alertBox.classList.remove('hidden');
       }
     }
@@ -2511,7 +2677,9 @@
     function generateSimulatedCard() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
-      if (getConfiguredKeyCount(exam) === 0) {
+      const isKeyMode = scannerMode === 'answerKey';
+
+      if (!isKeyMode && getConfiguredKeyCount(exam) === 0) {
         generateExampleKey();
       }
 
@@ -2558,9 +2726,9 @@
 
       ctx.fillStyle = '#0f172a';
       ctx.font = '600 21px sans-serif';
-      ctx.fillText('CARTÃO-RESPOSTA', W / 2, 140);
+      ctx.fillText(isKeyMode ? 'GABARITO OFICIAL — CARTÃO-RESPOSTA' : 'CARTÃO-RESPOSTA', W / 2, 140);
 
-      // Marcações realistas: maioria acertos, 2 erros, 1 em branco e 1 dupla marcação
+      // Marcações realistas: no modo gabarito oficial marca todas válidas; no modo aluno inclui erros, branco e dupla
       const opts = tpl.options;
       const total = tpl.totalQuestions;
       const err1 = Math.min(4, total);
@@ -2570,16 +2738,20 @@
 
       const simMarks = [];
       for (let q = 1; q <= total; q++) {
-        const key = exam.answerKey[q - 1];
-        const base = (key && key !== 'ANULADA') ? key : opts[(q - 1) % opts.length];
-        if (q === blankQ) {
-          simMarks.push([]);
-        } else if (q === doubleQ) {
-          simMarks.push([base, opts[(opts.indexOf(base) + 2) % opts.length]]);
-        } else if (q === err1 || q === err2) {
-          simMarks.push([opts[(opts.indexOf(base) + 1) % opts.length]]);
+        if (isKeyMode) {
+          simMarks.push([opts[((q - 1) * 2 + Math.floor((q - 1) / opts.length)) % opts.length]]);
         } else {
-          simMarks.push([base]);
+          const key = exam.answerKey[q - 1];
+          const base = (key && key !== 'ANULADA') ? key : opts[(q - 1) % opts.length];
+          if (q === blankQ) {
+            simMarks.push([]);
+          } else if (q === doubleQ) {
+            simMarks.push([base, opts[(opts.indexOf(base) + 2) % opts.length]]);
+          } else if (q === err1 || q === err2) {
+            simMarks.push([opts[(opts.indexOf(base) + 1) % opts.length]]);
+          } else {
+            simMarks.push([base]);
+          }
         }
       }
 
@@ -2750,7 +2922,9 @@
       srcCanvas.height = H;
       srcCtx.drawImage(tmp, 0, 0);
       onImageLoaded();
-      showToast(`Cartão simulado (${tpl.shortName} • ${getOptionsLabel(tpl)}) gerado e corrigido!`);
+      showToast(isKeyMode
+        ? `Gabarito simulado (${tpl.shortName} • ${getOptionsLabel(tpl)}) lido! Confira e clique em Aplicar.`
+        : `Cartão simulado (${tpl.shortName} • ${getOptionsLabel(tpl)}) gerado e corrigido!`);
     }
 
     function onImageLoaded() {
@@ -3163,7 +3337,7 @@
       renderScannerAuditPanel();
     }
 
-    // Desenha a foto + auditoria visual (verde/vermelho/âmbar/azul tracejado) + pinos + lupa 3x
+    // Desenha a foto + auditoria visual + pinos + lupa 3x
     function drawScannerCanvas() {
       const canvas = document.getElementById('scanner-canvas');
       canvas.width = srcCanvas.width;
@@ -3198,6 +3372,22 @@
       currentReadings.forEach(item => {
         const h = currentHomographies[item.tableIdx];
         if (!h) return;
+
+        if (scannerMode === 'answerKey') {
+          opts.forEach((opt, cIdx) => {
+            const bc = item.bubbleCoords[cIdx];
+            drawProjectedRing(h, bc.u, bc.v, item.visRx * 0.8, item.visRy * 0.8, 'rgba(100,116,139,0.28)', Math.max(1, lineBase * 0.45), false);
+
+            if (item.finalAns === 'ANULADA') {
+              drawProjectedRing(h, bc.u, bc.v, item.visRx * 1.1, item.visRy * 1.1, '#4f46e5', lineBase * 1.2, true);
+            } else if (item.finalAns === 'DUPLA' && item.markedIndices.includes(cIdx)) {
+              drawProjectedRing(h, bc.u, bc.v, item.visRx * 1.14, item.visRy * 1.14, '#d97706', lineBase * 1.85, false);
+            } else if (item.finalAns === opt) {
+              drawProjectedRing(h, bc.u, bc.v, item.visRx * 1.14, item.visRy * 1.14, '#4f46e5', lineBase * 1.85, false);
+            }
+          });
+          return;
+        }
 
         opts.forEach((opt, cIdx) => {
           const bc = item.bubbleCoords[cIdx];
@@ -3455,6 +3645,59 @@
     function renderScannerAuditPanel() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
+
+      if (scannerMode === 'answerKey') {
+        const validSet = new Set(tpl.options);
+        let detectedCount = 0, blanksCount = 0, doublesCount = 0;
+        currentReadings.forEach(r => {
+          if (validSet.has(r.finalAns) || r.finalAns === 'ANULADA') detectedCount++;
+          else if (r.finalAns === 'DUPLA') doublesCount++;
+          else blanksCount++;
+        });
+
+        document.getElementById('keycap-detected').textContent = detectedCount;
+        document.getElementById('keycap-blanks').textContent = blanksCount;
+        document.getElementById('keycap-doubles').textContent = doublesCount;
+        document.getElementById('keycap-total').textContent = tpl.totalQuestions;
+        document.getElementById('keycap-double-warn').classList.toggle('hidden', doublesCount === 0);
+
+        const wrap = document.getElementById('keycap-review-container');
+        wrap.innerHTML = '';
+
+        tpl.subjects.forEach(sub => {
+          const block = document.createElement('div');
+          block.className = 'review-subject-block';
+          block.innerHTML = `
+            <div class="review-subject-title">
+              <span class="subject-dot" style="background:${sub.color};"></span>
+              ${escapeHTML(sub.name)} (Q${String(sub.start).padStart(2,'0')}–Q${String(sub.end).padStart(2,'0')})
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'review-grid';
+
+          for (let q = sub.start; q <= sub.end; q++) {
+            const item = currentReadings[q - 1];
+            if (!item) continue;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            let pillCls = 'key-empty';
+            if (validSet.has(item.finalAns) || item.finalAns === 'ANULADA') pillCls = 'key-ok';
+            else if (item.finalAns === 'DUPLA') pillCls = 'key-warn';
+
+            btn.className = `q-pill ${pillCls}`;
+            const disp = item.finalAns === 'BRANCO' ? '—' : item.finalAns === 'DUPLA' ? '2x' : item.finalAns === 'ANULADA' ? '*' : item.finalAns;
+            btn.innerHTML = `<div class="q-n">Q${String(q).padStart(2,'0')}</div><div class="q-a">${disp}</div>`;
+            btn.onclick = () => openKeyOverrideModal(item);
+            grid.appendChild(btn);
+          }
+
+          block.appendChild(grid);
+          wrap.appendChild(block);
+        });
+        return;
+      }
+
       const answers = currentReadings.map(r => r.finalAns);
       const ev = computeEvaluation(answers, exam.answerKey, tpl);
 
@@ -3501,6 +3744,27 @@
         block.appendChild(grid);
         wrap.appendChild(block);
       });
+    }
+
+    function openKeyOverrideModal(item) {
+      const tpl = getActiveTemplate();
+      const choices = [...tpl.options, 'ANULADA', 'BRANCO'];
+
+      const btnsHTML = choices.map(opt => `
+        <button type="button" class="btn btn-sm ${item.finalAns === opt ? 'btn-primary' : 'btn-outline'}" onclick="setManualOverride(${item.q}, '${opt}')">
+          ${opt === 'BRANCO' ? 'Sem resposta' : opt}
+        </button>
+      `).join('');
+
+      openModal(
+        `Definir Gabarito — Questão ${String(item.q).padStart(2,'0')} (${getOptionsLabel(tpl)})`,
+        `<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+           Leitura óptica detectou: <strong>${item.detected}</strong>
+         </p>
+         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${btnsHTML}</div>`,
+        `<button type="button" class="btn btn-sm btn-soft" onclick="setManualOverride(${item.q}, null)">Usar Leitura Óptica</button>
+         <button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Fechar</button>`
+      );
     }
 
     function openManualOverrideModal(item) {
