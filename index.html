@@ -1394,7 +1394,7 @@
               </div>
 
               <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;">
-                <input type="checkbox" id="keycap-keep-existing"> Manter respostas já salvas onde a foto estiver em branco (correção parcial)
+                <input type="checkbox" id="keycap-keep-existing" checked> Manter respostas já salvas onde a foto estiver em branco (correção parcial)
               </label>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
@@ -1450,10 +1450,17 @@
       <div class="card">
         <div class="row-between">
           <div>
-            <h3 class="card-title">Estudantes Corrigidos</h3>
+            <h3 class="card-title">Alunos Corrigidos</h3>
             <p class="card-sub" id="res-exam-subtitle">Resultados da prova ativa</p>
           </div>
           <div class="row-gap">
+            <select id="res-sort-select" class="select" style="width:auto;padding:7px 10px;font-size:12px;font-weight:700;" onchange="setResultsSort(this.value)" aria-label="Ordenar alunos corrigidos">
+              <option value="alpha">Ordem Alfabética (A–Z)</option>
+              <option value="alpha_desc">Ordem Alfabética (Z–A)</option>
+              <option value="recent">Mais Recentes</option>
+              <option value="grade_desc">Maior Nota</option>
+              <option value="grade_asc">Menor Nota</option>
+            </select>
             <button type="button" class="btn btn-sm btn-success" onclick="exportActiveExamCSV()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
               Exportar Excel (CSV)
@@ -1468,7 +1475,7 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Estudante</th>
+                <th>Aluno</th>
                 <th>Nota / Acertos</th>
                 <th>Por Disciplina</th>
                 <th style="text-align:right;">Ações</th>
@@ -1761,7 +1768,8 @@
     let appState = {
       activeExamId: null,
       exams: [],
-      calibrations: {}
+      calibrations: {},
+      resultsSort: 'alpha'
     };
 
     let uiStageFilter = 'ALL';
@@ -1845,6 +1853,7 @@
             appState.exams = parsed.exams.map(normalizeExam);
             appState.activeExamId = parsed.activeExamId || appState.exams[0].id;
             appState.calibrations = normalizeCalibrations(parsed.calibrations);
+            appState.resultsSort = parsed.resultsSort || 'alpha';
           }
         }
       } catch (err) {
@@ -2159,6 +2168,7 @@
             ${!isActive
               ? `<button type="button" class="btn btn-xs btn-primary" onclick="selectExam('${ex.id}')">Ativar</button>`
               : `<button type="button" class="btn btn-xs btn-soft" onclick="switchTab('gabarito')">Gabarito</button>`}
+            <button type="button" class="btn btn-xs btn-outline" onclick="openEditExamModal('${ex.id}')">Editar</button>
             <button type="button" class="btn btn-xs btn-outline" onclick="openChangeModelModal('${ex.id}')">Modelo</button>
             <button type="button" class="btn btn-xs btn-outline" onclick="duplicateExam('${ex.id}')">Duplicar</button>
             <button type="button" class="btn btn-xs btn-danger-soft" onclick="confirmDeleteExam('${ex.id}')">Excluir</button>
@@ -2166,6 +2176,66 @@
         `;
         listEl.appendChild(item);
       });
+    }
+
+    function openEditExamModal(examId) {
+      const ex = appState.exams.find(e => e.id === examId);
+      if (!ex) return;
+
+      openModal(
+        'Editar Prova',
+        `<div class="stack">
+           <div class="field">
+             <label for="edit-exam-name">Nome da Avaliação</label>
+             <input type="text" id="edit-exam-name" class="input" value="${escapeHTML(ex.name)}" placeholder="Ex: Avaliação 4º Bimestre — Linguagens">
+           </div>
+           <div class="field">
+             <label for="edit-exam-class">Turma</label>
+             <input type="text" id="edit-exam-class" class="input" value="${escapeHTML(ex.turma || '')}" placeholder="Ex: 9º Ano B / 2ª Série A">
+           </div>
+         </div>`,
+        `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
+         <button type="button" class="btn btn-sm btn-primary" onclick="saveEditedExam('${ex.id}')">Salvar Alterações</button>`
+      );
+
+      setTimeout(() => {
+        const nameInput = document.getElementById('edit-exam-name');
+        const classInput = document.getElementById('edit-exam-class');
+        if (nameInput) {
+          nameInput.focus();
+          nameInput.select();
+          nameInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); saveEditedExam(ex.id); }
+          });
+        }
+        if (classInput) {
+          classInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); saveEditedExam(ex.id); }
+          });
+        }
+      }, 30);
+    }
+
+    function saveEditedExam(examId) {
+      const ex = appState.exams.find(e => e.id === examId);
+      if (!ex) return;
+
+      const nameInput = document.getElementById('edit-exam-name');
+      const classInput = document.getElementById('edit-exam-class');
+      const newName = nameInput ? nameInput.value.trim() : '';
+
+      if (!newName) {
+        showToast('Digite um nome para a prova.');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      ex.name = newName;
+      ex.turma = classInput ? classInput.value.trim() : '';
+      saveAppState();
+      closeModal();
+      renderAll();
+      showToast('Prova atualizada com sucesso!');
     }
 
     function createNewExam() {
@@ -3825,18 +3895,68 @@
     // =========================================================================
     // 11. ABA 4: RESULTADOS, MAPA POR QUESTÃO & EXPORTAÇÃO CSV (EXCEL BR)
     // =========================================================================
+    const SORT_LABELS = {
+      alpha: 'Ordem Alfabética (A–Z)',
+      alpha_desc: 'Ordem Alfabética (Z–A)',
+      recent: 'Mais Recentes',
+      grade_desc: 'Maior Nota',
+      grade_asc: 'Menor Nota'
+    };
+
+    function setResultsSort(sortMode) {
+      appState.resultsSort = SORT_LABELS[sortMode] ? sortMode : 'alpha';
+      saveAppState();
+      renderResultsTab();
+      showToast(`Lista ordenada por: ${SORT_LABELS[appState.resultsSort]}`);
+    }
+
+    function getSortedEvaluatedResults(exam, tpl) {
+      const sortMode = appState.resultsSort || 'alpha';
+      const evaluated = exam.results.map((r, origIdx) => ({
+        raw: r,
+        ev: computeEvaluation(r.answers, exam.answerKey, tpl),
+        origIdx
+      }));
+
+      const compareName = (a, b) =>
+        String(a.raw.student || '').trim().localeCompare(
+          String(b.raw.student || '').trim(),
+          'pt-BR',
+          { sensitivity: 'base', numeric: true }
+        );
+
+      evaluated.sort((a, b) => {
+        if (sortMode === 'alpha') return compareName(a, b);
+        if (sortMode === 'alpha_desc') return compareName(b, a);
+        if (sortMode === 'recent') return a.origIdx - b.origIdx;
+        if (sortMode === 'grade_desc') {
+          if (b.ev.grade !== a.ev.grade) return b.ev.grade - a.ev.grade;
+          if (b.ev.hits !== a.ev.hits) return b.ev.hits - a.ev.hits;
+          return compareName(a, b);
+        }
+        if (sortMode === 'grade_asc') {
+          if (a.ev.grade !== b.ev.grade) return a.ev.grade - b.ev.grade;
+          if (a.ev.hits !== b.ev.hits) return a.ev.hits - b.ev.hits;
+          return compareName(a, b);
+        }
+        return compareName(a, b);
+      });
+
+      return evaluated;
+    }
+
     function renderResultsTab() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
       const results = exam.results;
 
+      const sortSelect = document.getElementById('res-sort-select');
+      if (sortSelect) sortSelect.value = appState.resultsSort || 'alpha';
+
       document.getElementById('res-exam-subtitle').textContent =
         `${exam.name}${exam.turma ? ' • ' + exam.turma : ''} • ${tpl.shortName} (${tpl.stage} • ${getOptionsLabel(tpl)})`;
 
-      const evaluated = results.map(r => ({
-        raw: r,
-        ev: computeEvaluation(r.answers, exam.answerKey, tpl)
-      }));
+      const evaluated = getSortedEvaluatedResults(exam, tpl);
 
       document.getElementById('res-total').textContent = results.length;
       if (evaluated.length > 0) {
@@ -4071,8 +4191,8 @@
         ...exam.answerKey.map(k => k || '-')
       ];
 
-      const rows = exam.results.map(r => {
-        const ev = computeEvaluation(r.answers, exam.answerKey, tpl);
+      const evaluated = getSortedEvaluatedResults(exam, tpl);
+      const rows = evaluated.map(({ raw: r, ev }) => {
         const pctStr = ev.validCount > 0
           ? ((ev.hits / ev.validCount) * 100).toFixed(1).replace('.', ',') + '%'
           : '0,0%';
