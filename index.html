@@ -836,6 +836,20 @@
       align-items: center;
       gap: 6px;
     }
+    .detail-subject-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .detail-subject-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
     .review-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -4401,18 +4415,40 @@
       if (!raw) return;
       const ev = computeEvaluation(raw.answers, exam.answerKey, tpl);
 
-      const gridHTML = raw.answers.map((ans, idx) => {
-        const key = exam.answerKey[idx];
-        let cls = 'sem-gabarito';
-        if (key === 'ANULADA') cls = 'anulada';
-        else if (key !== null) {
-          if (ans === key) cls = 'acerto';
-          else if (ans === 'BRANCO') cls = 'branco';
-          else if (ans === 'DUPLA') cls = 'dupla';
-          else cls = 'erro';
+      const subjectsHTML = ev.subjects.map(sub => {
+        let subGridHTML = '';
+        for (let q = sub.start; q <= sub.end; q++) {
+          const idx = q - 1;
+          const ans = raw.answers[idx] || 'BRANCO';
+          const key = exam.answerKey[idx];
+          let cls = 'sem-gabarito';
+          if (key === 'ANULADA') cls = 'anulada';
+          else if (key !== null) {
+            if (ans === key) cls = 'acerto';
+            else if (ans === 'BRANCO') cls = 'branco';
+            else if (ans === 'DUPLA') cls = 'dupla';
+            else cls = 'erro';
+          }
+          const disp = ans === 'BRANCO' ? '—' : ans === 'DUPLA' ? '2x' : ans;
+          subGridHTML += `<div class="q-pill ${cls}"><div class="q-n">Q${String(q).padStart(2,'0')} (${key === 'ANULADA' ? '*' : (key || '-')})</div><div class="q-a">${disp}</div></div>`;
         }
-        const disp = ans === 'BRANCO' ? '—' : ans === 'DUPLA' ? '2x' : ans;
-        return `<div class="q-pill ${cls}"><div class="q-n">Q${String(idx+1).padStart(2,'0')} (${key === 'ANULADA' ? '*' : (key || '-')})</div><div class="q-a">${disp}</div></div>`;
+
+        const subScoreHTML = sub.valid > 0
+          ? `<span class="badge ${sub.pct >= 70 ? 'badge-green' : sub.pct >= 40 ? 'badge-amber' : 'badge-red'}">${sub.hits}/${sub.valid} (${sub.pct}%)</span>`
+          : `<span class="badge badge-slate">Sem gabarito</span>`;
+
+        return `
+          <div class="detail-subject-block">
+            <div class="detail-subject-head">
+              <div class="review-subject-title" style="margin-bottom:0;color:var(--text);">
+                <span class="subject-dot" style="background:${sub.color};"></span>
+                ${escapeHTML(sub.name)} <span style="font-weight:600;color:var(--text-light);">(Q${String(sub.start).padStart(2,'0')}–Q${String(sub.end).padStart(2,'0')})</span>
+              </div>
+              ${subScoreHTML}
+            </div>
+            <div class="review-grid" style="grid-template-columns:repeat(5,1fr);">${subGridHTML}</div>
+          </div>
+        `;
       }).join('');
 
       const detailTitle = ev.validCount > 0
@@ -4424,7 +4460,7 @@
         `<div class="subject-badges" style="margin-top:0;margin-bottom:12px;">
            ${ev.subjects.map(s => `<span class="sub-pill"><span class="subject-dot" style="background:${s.color};"></span>${escapeHTML(s.name)}: ${s.valid > 0 ? s.hits+'/'+s.valid : '—'}</span>`).join('')}
          </div>
-         <div class="review-grid" style="grid-template-columns:repeat(5,1fr);">${gridHTML}</div>`,
+         <div class="stack" style="gap:10px;">${subjectsHTML}</div>`,
         `<button type="button" class="btn btn-sm btn-outline" onclick="openEditStudentResultModal('${escapeJSAttr(raw.id)}')">Editar Resultado</button>
          <button type="button" class="btn btn-sm btn-primary" onclick="closeModal()">Fechar</button>`
       );
