@@ -46,7 +46,12 @@
 
     html, body {
       max-width: 100%;
+    }
+
+    /* overflow só no body: html + body juntos com overflow quebram o position: sticky do cabeçalho */
+    body {
       overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
@@ -1257,7 +1262,7 @@
 
         <!-- Ações Rápidas -->
         <div class="row-gap" style="margin-top:12px;">
-          <button type="button" class="btn btn-sm btn-emerald-soft" onclick="generateExampleKey()">
+          <button type="button" class="btn btn-sm btn-emerald-soft" onclick="requestExampleKey()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             Gerar Gabarito Exemplo
           </button>
@@ -2006,6 +2011,7 @@
       const out = {};
       if (!rawCals || typeof rawCals !== 'object') return out;
       Object.keys(rawCals).forEach(k => {
+        if (!CARD_TEMPLATES[k] && !LEGACY_TPL_MAP[k]) return;
         const resolved = resolveTemplateId(k);
         out[resolved] = { ...rawCals[k] };
       });
@@ -2090,7 +2096,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function renderAll() {
@@ -2132,6 +2138,7 @@
       currentTab = tab;
       if (tab !== 'scanner' && scannerMode !== 'student') {
         scannerMode = 'student';
+        clearScannerWorkspace();
         updateScannerModeUI();
       }
       ['provas', 'gabarito', 'scanner', 'resultados'].forEach(t => {
@@ -2169,6 +2176,29 @@
 
     function closeModal() {
       document.getElementById('app-modal').classList.add('hidden');
+    }
+
+    // Protege cartão lido e ainda não salvo contra descarte acidental
+    let pendingGuardedAction = null;
+    function guardUnsavedCard(action) {
+      const pending = hasImage && !currentCardSaved && scannerMode === 'student' && currentReadings.length > 0;
+      if (!pending) return false;
+      pendingGuardedAction = action;
+      openModal(
+        'Descartar cartão lido?',
+        '<p style="font-size:13px;color:var(--text-muted);">Há um cartão-resposta lido que ainda não foi salvo. Continuar vai descartá-lo.</p>',
+        `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Voltar</button>
+         <button type="button" class="btn btn-sm btn-danger-soft" onclick="runGuardedAction()">Descartar e Continuar</button>`
+      );
+      return true;
+    }
+
+    function runGuardedAction() {
+      const fn = pendingGuardedAction;
+      pendingGuardedAction = null;
+      closeModal();
+      clearScannerWorkspace();
+      if (fn) fn();
     }
 
     function escapeHTML(str) {
@@ -2246,6 +2276,7 @@
     function executeChangeExamTemplate(examId, newTemplateId) {
       const exam = appState.exams.find(e => e.id === examId);
       if (!exam) return;
+      if (guardUnsavedCard(() => executeChangeExamTemplate(examId, newTemplateId))) return;
       const newTpl = CARD_TEMPLATES[newTemplateId];
       const validSet = new Set(newTpl.options);
 
@@ -2430,6 +2461,7 @@
     }
 
     function createNewExam() {
+      if (guardUnsavedCard(createNewExam)) return;
       const nameInput = document.getElementById('new-exam-name');
       const classInput = document.getElementById('new-exam-class');
       const tpl = CARD_TEMPLATES[uiSelectedTemplateId];
@@ -2452,6 +2484,7 @@
 
     function selectExam(examId) {
       if (appState.activeExamId !== examId) {
+        if (guardUnsavedCard(() => selectExam(examId))) { renderHeader(); return; }
         appState.activeExamId = examId;
         resultsSubjectFilter = 'ALL';
         saveAppState();
@@ -2465,6 +2498,7 @@
     function duplicateExam(examId) {
       const orig = appState.exams.find(e => e.id === examId);
       if (!orig) return;
+      if (guardUnsavedCard(() => duplicateExam(examId))) return;
       const copy = {
         ...JSON.parse(JSON.stringify(orig)),
         id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
@@ -2524,6 +2558,26 @@
       showToast('Backup JSON exportado!');
     }
 
+    let pendingBackupImport = null;
+
+    function applyPendingBackupImport() {
+      if (!pendingBackupImport) return;
+      const { data, importedExams } = pendingBackupImport;
+      pendingBackupImport = null;
+      appState.exams = importedExams;
+      appState.activeExamId = appState.exams.some(ex => ex.id === data.activeExamId)
+        ? data.activeExamId
+        : appState.exams[0].id;
+      appState.calibrations = normalizeCalibrations(data.calibrations);
+      appState.resultsSort = SORT_LABELS[data.resultsSort] ? data.resultsSort : 'alpha';
+      resultsSubjectFilter = 'ALL';
+      saveAppState();
+      clearScannerWorkspace();
+      closeModal();
+      renderAll();
+      showToast(`Backup importado (${appState.exams.length} provas)!`);
+    }
+
     function importBackupJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2541,17 +2595,13 @@
           if (importedExams.length === 0) {
             throw new Error('Backup inválido');
           }
-          appState.exams = importedExams;
-          appState.activeExamId = appState.exams.some(ex => ex.id === data.activeExamId)
-            ? data.activeExamId
-            : appState.exams[0].id;
-          appState.calibrations = normalizeCalibrations(data.calibrations);
-          appState.resultsSort = SORT_LABELS[data.resultsSort] ? data.resultsSort : 'alpha';
-          resultsSubjectFilter = 'ALL';
-          saveAppState();
-          clearScannerWorkspace();
-          renderAll();
-          showToast(`Backup importado (${appState.exams.length} provas)!`);
+          pendingBackupImport = { data, importedExams };
+          openModal(
+            'Substituir todos os dados?',
+            `<p style="font-size:13px;color:var(--text-muted);">O backup tem <strong>${importedExams.length} prova(s)</strong>. Importar vai <strong>substituir</strong> as ${appState.exams.length} prova(s) e todos os resultados atuais deste aparelho. Se necessário, exporte um backup dos dados atuais antes.</p>`,
+            `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
+             <button type="button" class="btn btn-sm btn-danger-soft" onclick="applyPendingBackupImport()">Substituir Tudo</button>`
+          );
         } catch (_) {
           showToast('Arquivo de backup inválido.');
         }
@@ -2665,6 +2715,18 @@
         section.appendChild(grid);
         container.appendChild(section);
       });
+    }
+
+    function requestExampleKey() {
+      const exam = getActiveExam();
+      const cfg = getConfiguredKeyCount(exam);
+      if (cfg === 0) { generateExampleKey(); return; }
+      openModal(
+        'Sobrescrever gabarito?',
+        `<p style="font-size:13px;color:var(--text-muted);">Esta prova já tem <strong>${cfg} questão(ões)</strong> configuradas. O gabarito de exemplo vai substituir todas elas.</p>`,
+        `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
+         <button type="button" class="btn btn-sm btn-danger-soft" onclick="closeModal(); generateExampleKey()">Sobrescrever</button>`
+      );
     }
 
     function generateExampleKey() {
@@ -2999,13 +3061,19 @@
     }
 
     // Simulador de Cartão Realista — fiel às faixas atualizadas e ao padrão SEDUC Goiás
-    function generateSimulatedCard() {
+    function generateSimulatedCard(skipKeyPrompt) {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
       const isKeyMode = scannerMode === 'answerKey';
 
-      if (!isKeyMode && getConfiguredKeyCount(exam) === 0) {
-        generateExampleKey();
+      if (!isKeyMode && getConfiguredKeyCount(exam) === 0 && skipKeyPrompt !== true) {
+        openModal(
+          'Prova sem gabarito',
+          `<p style="font-size:13px;color:var(--text-muted);"><strong>${escapeHTML(exam.name)}</strong> ainda não tem gabarito. Para o teste, será gravado um <strong>gabarito de exemplo</strong> nesta prova (dá para limpar depois na aba Gabarito). Se esta é uma prova real, cancele e cadastre o gabarito oficial primeiro.</p>`,
+          `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
+           <button type="button" class="btn btn-sm btn-primary" onclick="closeModal(); generateExampleKey(); generateSimulatedCard(true)">Gerar e Testar</button>`
+        );
+        return;
       }
 
       const cal = tpl.geometry;
@@ -3393,9 +3461,28 @@
           const aspect = bw / (bh || 1);
           const notWholePage = bw < targetW * 0.96 && bh < targetH * 0.96;
 
-          if (notWholePage && boxArea > imgArea * 0.05 && boxArea < imgArea * 0.78 && aspect > 0.22 && aspect < 1.25 && count > 180) {
+          // --- Filtros anti-margem/sombra/capa ---
+          // 1) Não pode encostar nas bordas da imagem (capa azul, sombra, borda da mesa)
+          const edgePad = Math.max(3, Math.round(Math.min(targetW, targetH) * 0.008));
+          const touchesEdge = minX <= edgePad || minY <= edgePad || maxX >= targetW - 1 - edgePad || maxY >= targetH - 1 - edgePad;
+          // 2) Densidade de tinta: a tabela tem grade + bolinhas (denso); a moldura da folha é só uma linha fina (esparsa)
+          const density = count / (boxArea || 1);
+          // 3) Retangularidade: os 4 cantos extremos devem estar perto dos cantos da caixa (descarta triângulos/formas tortas)
+          const tolX = bw * 0.22, tolY = bh * 0.22;
+          const cornersOk =
+            (tl.x - minX) < tolX && (tl.y - minY) < tolY &&
+            (maxX - tr.x) < tolX && (tr.y - minY) < tolY &&
+            (maxX - br.x) < tolX && (maxY - br.y) < tolY &&
+            (bl.x - minX) < tolX && (maxY - bl.y) < tolY;
+          const qArea = Math.abs(
+            (tl.x * tr.y - tr.x * tl.y) + (tr.x * br.y - br.x * tr.y) +
+            (br.x * bl.y - bl.x * br.y) + (bl.x * tl.y - tl.x * bl.y)) / 2;
+          const rectness = qArea / (boxArea || 1);
+
+          if (notWholePage && !touchesEdge && cornersOk && rectness > 0.7 && density > 0.045 &&
+              boxArea > imgArea * 0.015 && boxArea < imgArea * 0.78 && aspect > 0.22 && aspect < 1.25 && count > 120) {
             candidates.push({
-              bw, bh, boxArea,
+              bw, bh, boxArea, density,
               centerX: (minX + maxX) / 2,
               quad: [
                 { x: tl.x / scale, y: tl.y / scale },
@@ -3408,7 +3495,8 @@
         }
       }
 
-      candidates.sort((a, b) => b.boxArea - a.boxArea);
+      // Prioriza o que parece tabela (denso) e depois o maior
+      candidates.sort((a, b) => (b.boxArea * Math.min(1, b.density / 0.12)) - (a.boxArea * Math.min(1, a.density / 0.12)));
 
       if (tpl.tables === 1) {
         if (candidates.length >= 1) {
@@ -4276,6 +4364,18 @@
         return;
       }
 
+      const suspectAnswers = currentReadings.map(r => r.finalAns);
+      const suspectCount = suspectAnswers.filter(a => a === 'BRANCO' || a === 'DUPLA').length;
+      if (!force && suspectCount * 2 > suspectAnswers.length) {
+        openModal(
+          'Leitura suspeita',
+          `<p style="font-size:13px;color:var(--text-muted);">${suspectCount} de ${suspectAnswers.length} questões estão em branco ou com marcação dupla. Isso costuma indicar pinos desalinhados ou foto ruim. Deseja salvar mesmo assim?</p>`,
+          `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Revisar</button>
+           <button type="button" class="btn btn-sm btn-primary" onclick="closeModal(); saveStudentResult(${Boolean(openNextCard)}, true)">Salvar Mesmo Assim</button>`
+        );
+        return;
+      }
+
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
       const nameInput = document.getElementById('scan-student-name');
@@ -4879,7 +4979,11 @@
         ...qCols
       ];
 
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const esc = v => {
+        let t = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+        return `"${t.replace(/"/g, '""')}"`;
+      };
 
       const validTotal = exportQuestionIndices.filter(idx => exam.answerKey[idx] !== null).length;
       const keyRow = [
